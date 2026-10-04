@@ -6,14 +6,14 @@ from sqlalchemy import or_
 
 class SummaryService:
     @staticmethod
-    def get_paginated_requests(page=1, per_page=25, filters=None):
-        """Obtiene un resumen de los pedidos realizados, con filtros opcionales y paginación."""
+    def get_requests_summary(agrupamiento=None, filters=None):
+        """Obtiene un resumen de los pedidos realizados con los filtros """
 
 
     @staticmethod
-    def get_paginated_authorizations(page=1, per_page=25, filters=None):
-        """Obtiene un resumen de las autorizaciones realizadas, con filtros opcionales y paginación."""
+    def get_authorizations_summary(agrupamiento=None, filters=None):
+        """Obtiene un resumen de las autorizaciones realizadas, con filtros"""
 
     @staticmethod
-    def get_paginated_deliveries(page=1, per_page=25, filters=None):
-        """Obtiene un resumen de las entregas realizadas, con filtros opcionales y paginación."""
+    def get_deliveries_summary(agrupamiento=None, filters=None):
+        """Obtiene un resumen de las entregas realizadas, con filtros """
