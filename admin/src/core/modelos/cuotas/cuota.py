@@ -18,7 +18,7 @@ class Cuota(BaseModel):
 
     # valida que el sector_id y tipoComida sea unico en la BD
     __table_args__ = (
-        UniqueConstraint('sector_id', 'tipoComida', name='uq_sector_tipo_comida')
+        UniqueConstraint('sector_id', 'tipoComida', name='uq_sector_tipo_comida'),
     )
 
     # valida que el cupo maximo sea mayor a cero

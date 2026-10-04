@@ -1,4 +1,4 @@
-from sqlalchemy import String, Table, Column, ForeignKey, Enum, UniqueConstraint
+from sqlalchemy import String, Table, Column, ForeignKey, Enum, UniqueConstraint, Boolean 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.core.database import BaseModel
 from src.core.enums.solicitud_enum import CondicionSolicitud
