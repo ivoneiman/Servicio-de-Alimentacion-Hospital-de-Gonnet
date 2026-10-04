@@ -1,9 +1,45 @@
-{% extends "layout.html" %}
+{% extends "base.html" %}
 
-{% block title %} Inicio | Aplicación Grupo 19 {% endblock %}
+{% block title %}Inicio - Panel de Administración{% endblock %}
+{% block header_title %}Tablero General{% endblock %}
 
 {% block content %}
-<h1>Inicio</h1>
-<p> Bienvenido a mi proyecto</p>
-<p>Este es el home para una aplicación desarrollada por el grupo 19</p>
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card border-0 shadow-sm bg-white p-4">
+            <h3 class="text-success mb-2"> Estas logueado como: {{ session.get('nombre_completo') }}, con el rol: {{ session.get('role') }}</h3>
+        </div>
+    </div>
+
+    <!-- Tarjetas de métricas rápidas de ejemplo -->
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm text-bg-primary h-100">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase font-monospace">Usuarios del Sistema</h6>
+                <p class="card-text fs-3 fw-bold">--</p>
+                <a href="#" class="text-white text-decoration-none small">Ver administración &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm text-bg-success h-100">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase font-monospace">Sectores Activos</h6>
+                <p class="card-text fs-3 fw-bold">--</p>
+                <a href="#" class="text-white text-decoration-none small">Ver sectores &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm text-bg-dark h-100">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase font-monospace">Tipos de Menú</h6>
+                <p class="card-text fs-3 fw-bold">--</p>
+                <a href="#" class="text-white text-decoration-none small">Gestionar menús &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

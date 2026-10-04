@@ -8,6 +8,7 @@ rol_permiso = Table(
     BaseModel.metadata,
     Column('rol_id', ForeignKey('rol.rol_id'), primary_key=True),
     Column('permiso_id', ForeignKey('permiso.permiso_id'), primary_key=True),
+    extend_existing=True 
 )
 
 

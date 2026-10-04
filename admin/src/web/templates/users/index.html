@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Usuarios - Hospital{% endblock %}
+{% block header_title %}Gestión de Usuarios{% endblock %}
+
+{% block content %}
+<section class="row g-4">
+    <article class="col-12">
+        
+        <!-- Encabezado de la sección -->
+        <header class="card bg-dark text-light border-0 shadow-sm mb-4">
+            <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                <div>
+                    <h5 class="card-title mb-1 text-white fw-bold">Listado de Usuarios</h5>
+                    <p class="text-white small mb-0">Administracion de los accesos y roles del personal del hospital.</p>
+                </div>
+                <!-- Botón para crear un nuevo usuario -->
+                <button type="button" class="btn btn-primary" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#modalUsuario"
+                        data-modo="create">
+                    <i class="bi bi-person-plus-fill me-1"></i> Nuevo Usuario
+                </button>
+            </div>
+        </header>
+
+        <!-- Sección de Filtros y Búsquedas -->
+        <section class="card bg-dark text-light border-0 shadow-sm mb-4" aria-label="Filtros de búsqueda de usuarios">
+            <div class="card-body rounded">
+                <form method="GET" action="{{ url_for('personnel.index') }}" class="row g-3">
+                    
+                    <!-- Mantener el orden actual al filtrar -->
+                    <input type="hidden" name="sort_by" value="{{ request.args.get('sort_by', 'fechaCreacion') }}">
+                    <input type="hidden" name="direction" value="{{ request.args.get('direction', 'desc') }}">
+
+                    <!-- Búsqueda por DNI -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="dni" class="form-label small fw-bold text-light">DNI</label>
+                        <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="dni" name="dni" value="{{ request.args.get('dni', '') }}" placeholder="Ej: 35123456" style="--bs-body-color: #fff;" onfocus="this.style.color='#fff'">
+                    </div>
+
+                    <!-- Búsqueda por Nombre / Apellido -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="nombre" class="form-label small fw-bold text-light">Nombre / Apellido</label>
+                        <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="nombre" name="nombre" value="{{ request.args.get('nombre', '') }}" placeholder="Ej: Juan" style="--bs-body-color: #fff;" onfocus="this.style.color='#fff'">
+                    </div>
+
+                    <!-- Búsqueda por Correo -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="email" class="form-label small fw-bold text-light">Correo Electrónico</label>
+                        <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="email" name="email" value="{{ request.args.get('email', '') }}" placeholder="Ej: correo@hospital.com" style="--bs-body-color: #fff;" onfocus="this.style.color='#fff'">
+                    </div>
+
+                    <!-- Filtro por Rol -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="role" class="form-label small fw-bold text-light">Rol</label>
+                        <select class="form-select form-select-sm bg-secondary text-light border-0" id="role" name="role">
+                            <option value="" class="bg-dark text-light">Todos los roles</option>
+                            <option value="Administrador" class="bg-dark text-light" {% if request.args.get('role') == 'Administrador' %}selected{% endif %}>Administrador</option>
+                            <option value="Jefe de Servicio" class="bg-dark text-light" {% if request.args.get('role') == 'Jefe de Servicio' %}selected{% endif %}>Jefe de Servicio</option>
+                            <option value="Servicio de Alimentación" class="bg-dark text-light" {% if request.args.get('role') == 'Servicio de Alimentación' %}selected{% endif %}>Servicio de Alimentación</option>
+                            <option value="Sector Comedor" class="bg-dark text-light" {% if request.args.get('role') == 'Sector Comedor' %}selected{% endif %}>Sector Comedor</option>
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Sector -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="sector_id" class="form-label small fw-bold text-light">Sector / Servicio</label>
+                        <select class="form-select form-select-sm bg-secondary text-light border-0" id="sector_id" name="sector_id">
+                            <option value="" class="bg-dark text-light">Todos los sectores</option>
+                            {% if sectores %}
+                                {% for sector in sectores %}
+                                    <option value="{{ sector.sector_id }}" class="bg-dark text-light" {% if request.args.get('sector_id') == sector.sector_id|string %}selected{% endif %}>{{ sector.nombre }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Estado -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="enabled" class="form-label small fw-bold text-light">Estado</label>
+                        <select class="form-select form-select-sm bg-secondary text-light border-0" id="enabled" name="enabled">
+                            <option value="" class="bg-dark text-light">Todos</option>
+                            <option value="true" class="bg-dark text-light" {% if request.args.get('enabled') == 'true' %}selected{% endif %}>Habilitado </option>
+                            <option value="false" class="bg-dark text-light" {% if request.args.get('enabled') == 'false' %}selected{% endif %}>Deshabilitado </option>
+                        </select>
+                    </div>
+
+                    <!-- Botones para los filtros -->
+                    <div class="col-12 col-md-6 d-flex align-items-end justify-content-end gap-2 mt-3 mt-md-0">
+                        <a href="{{ url_for('personnel.index') }}" class="btn btn-outline-light btn-sm flex-fill flex-md-grow-0">
+                            <i class="bi bi-x-circle me-1"></i> Limpiar
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-sm flex-fill flex-md-grow-0">
+                            <i class="bi bi-search me-1"></i> Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Sección de la Tabla de Resultados -->
+        <section class="card bg-dark text-light border-0 shadow-sm" aria-label="Tabla de usuarios">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <caption class="visually-hidden">Listado general de usuarios registrados en el hospital</caption>
+                        <thead class="text-uppercase fs-7 bg-black text-light">
+                            <tr>
+                                <th scope="col" class="ps-4">DNI</th>
+                                <th scope="col">
+                                    {% set next_dir = 'asc' if request.args.get('sort_by') == 'apellidoNombre' and request.args.get('direction') == 'desc' else 'desc' %}
+                                    <a href="{{ url_for('personnel.index', dni=request.args.get('dni'), nombre=request.args.get('nombre'), email=request.args.get('email'), role=request.args.get('role'), sector_id=request.args.get('sector_id'), enabled=request.args.get('enabled'), sort_by='apellidoNombre', direction=next_dir) }}" class="text-decoration-none text-white d-flex align-items-center">
+                                        Usuario / Nombre Completo
+                                        {% if request.args.get('sort_by') == 'apellidoNombre' %}
+                                            <i class="bi bi-arrow-{% if request.args.get('direction') == 'asc' %}up{% else %}down{% endif %} ms-1" style="color: var(--accent-mint);"></i>
+                                        {% else %}
+                                            <i class="bi bi-arrow-down-up ms-1 text-muted small"></i>
+                                        {% endif %}
+                                    </a>
+                                </th>
+                                <th scope="col">
+                                    {% set next_dir = 'asc' if request.args.get('sort_by') == 'email' and request.args.get('direction') == 'desc' else 'desc' %}
+                                    <a href="{{ url_for('personnel.index', dni=request.args.get('dni'), nombre=request.args.get('nombre'), email=request.args.get('email'), role=request.args.get('role'), sector_id=request.args.get('sector_id'), enabled=request.args.get('enabled'), sort_by='email', direction=next_dir) }}" class="text-decoration-none text-white d-flex align-items-center">
+                                        Email
+                                        {% if request.args.get('sort_by') == 'email' %}
+                                            <i class="bi bi-arrow-{% if request.args.get('direction') == 'asc' %}up{% else %}down{% endif %} ms-1" style="color: var(--accent-mint);"></i>
+                                        {% else %}
+                                            <i class="bi bi-arrow-down-up ms-1 text-muted small"></i>
+                                        {% endif %}
+                                    </a>
+                                </th>
+                                <th scope="col">Rol</th>
+                                <th scope="col">Sector</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col" class="text-end pe-4">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if usuarios %}
+                                {% for usuario in usuarios %}
+                                <tr>
+                                    <td class="ps-4 fw-bold text-white">{{ usuario.dni }}</td>
+                                    <td>
+                                        <div class="fw-bold text-white">{{ usuario.nombreCompleto }}</div>
+                                        <small class="text-white">@{{ usuario.nombreUsuario }}</small>
+                                    </td>
+                                    <td class="text-light">{{ usuario.email }}</td>
+                                    <td><span class="badge" style="background-color: #134642; color: var(--accent-mint);">{{ usuario.role_name }}</span></td>
+                                    <td class="text-light">{{ usuario.sector_name if usuario.sector_name else '-' }}</td>
+                                    <td>
+                                        {% if usuario.habilitado %}
+                                            <span class="badge bg-success bg-opacity-25 text-success border border-success">Habilitado</span>
+                                        {% else %}
+                                            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">Deshabilitado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group" role="group">
+                                            <!-- Botón Editar -->
+                                            <button type="button" class="btn btn-sm btn-outline-light border-secondary" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#modalUsuario"
+                                                    data-modo="edit"
+                                                    data-action="{{ url_for('personnel.update', user_id=usuario.id) }}"
+                                                    data-dni="{{ usuario.dni }}"
+                                                    data-nombreusuario="{{ usuario.nombreUsuario }}"
+                                                    data-nombrecompleto="{{ usuario.nombreCompleto }}"
+                                                    data-email="{{ usuario.email }}"
+                                                    data-role="{{ usuario.role_name }}"
+                                                    data-sector="{{ usuario.sector_id }}"
+                                                    title="Editar usuario">
+                                                <i class="bi bi-pencil" style="color: var(--accent-mint);"></i>
+                                            </button>
+
+                                            <!-- Botón Bloquear / Desbloquear -->
+                                            <button type="button" class="btn btn-sm btn-outline-light border-secondary"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalUsuario"
+                                                    data-modo="status"
+                                                    data-action="{{ url_for('personnel.toggle_status', user_id=usuario.id) }}"
+                                                    data-mensaje="¿Estás seguro de que deseas {% if usuario.habilitado %}bloquear{% else %}habilitar{% endif %} al usuario {{ usuario.nombreCompleto }}?"
+                                                    title="{% if usuario.habilitado %}Bloquear{% else %}Deshabilitar{% endif %}">
+                                                <i class="bi {% if usuario.habilitado %}bi-lock text-warning{% else %}bi-unlock text-success{% endif %}"></i>
+                                            </button>
+                                            
+                                            <!-- Botón para eliminar definitivamente, HAY QUE CAMBIAR LAS ALERTAS -->
+                                            <form action="{{ url_for('personnel.delete', user_id=usuario.id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Estás completamente seguro de eliminar DEFINITIVAMENTE al usuario {{ usuario.nombreCompleto }}? Esta acción no se puede deshacer.');">
+                                                <button type="submit" class="btn btn-sm btn-outline-light border-secondary" title="Eliminar definitivamente">
+                                                    <i class="bi bi-trash-fill text-danger"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        No se encontraron usuarios con los filtros aplicados.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pie de la tarjeta con Paginación -->
+            {% if pagination and pagination.pages > 1 %}
+            <footer class="card-footer bg-dark py-3 border-top border-secondary">
+                <nav aria-label="Navegación de paginación">
+                    <ul class="pagination justify-content-center m-0 flex-wrap">
+                        <li class="page-item {% if pagination.current_page == 1 %}disabled{% endif %}">
+                            <a class="page-link bg-secondary text-light border-secondary" href="{{ url_for('personnel.index', page=pagination.current_page - 1, dni=request.args.get('dni'), nombre=request.args.get('nombre'), email=request.args.get('email'), role=request.args.get('role'), sector_id=request.args.get('sector_id'), enabled=request.args.get('enabled'), sort_by=request.args.get('sort_by'), direction=request.args.get('direction')) }}">Anterior</a>
+                        </li>
+                        
+                        {% for page_num in range(1, pagination.pages + 1) %}
+                            <li class="page-item {% if page_num == pagination.current_page %}active{% endif %}">
+                                <a class="page-link {% if page_num == pagination.current_page %}bg-primary border-primary text-white{% else %}bg-secondary text-light border-secondary{% endif %}" href="{{ url_for('personnel.index', page=page_num, dni=request.args.get('dni'), nombre=request.args.get('nombre'), email=request.args.get('email'), role=request.args.get('role'), sector_id=request.args.get('sector_id'), enabled=request.args.get('enabled'), sort_by=request.args.get('sort_by'), direction=request.args.get('direction')) }}">{{ page_num }}</a>
+                            </li>
+                        {% endfor %}
+
+                        <li class="page-item {% if pagination.current_page == pagination.pages %}disabled{% endif %}">
+                            <a class="page-link bg-secondary text-light border-secondary" href="{{ url_for('personnel.index', page=pagination.current_page + 1, dni=request.args.get('dni'), nombre=request.args.get('nombre'), email=request.args.get('email'), role=request.args.get('role'), sector_id=request.args.get('sector_id'), enabled=request.args.get('enabled'), sort_by=request.args.get('sort_by'), direction=request.args.get('direction')) }}">Siguiente</a>
+                        </li>
+                    </ul>
+                </nav>
+            </footer>
+            {% endif %}
+        </section>
+
+    </article>
+</section>
+
+<!-- Inclusión del modal para crear, editar o deshabilitar usuarios PODRIA MEJORARSE-->
+{% include 'users/modal_user.html' %}               
+
+<!-- Script de manipulación del DOM y eventos para el modal  -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const modalUsuario = document.getElementById('modalUsuario');
+        
+        if (modalUsuario) {
+            modalUsuario.addEventListener('show.bs.modal', (event) => {
+                const button = event.relatedTarget;
+                const modo = button.getAttribute('data-modo');
+                
+                const form = document.getElementById('formModalUsuario');
+                const headerBg = document.getElementById('modalHeaderBg');
+                const iconoTitulo = document.getElementById('modalIconoTitulo');
+                const tituloTexto = document.getElementById('modalTituloTexto');
+                const botonSubmit = document.getElementById('modalBotonSubmit');
+                
+                const divMensaje = document.getElementById('contenedorMensajeEstado');
+                const divCampos = document.getElementById('contenedorCamposFormulario');
+                const grupoPassword = document.getElementById('grupoPassword');
+
+                if (modo === 'create') {
+                    form.action = "{{ url_for('personnel.create') }}";
+                    headerBg.style.backgroundColor = "#092b27";
+                    iconoTitulo.className = "bi bi-person-plus-fill me-2";
+                    tituloTexto.textContent = "Nuevo Usuario";
+                    botonSubmit.className = "btn btn-primary btn-sm";
+                    botonSubmit.textContent = "Guardar Usuario";
+
+                    divMensaje.classList.add('d-none');
+                    divCampos.classList.remove('d-none');
+                    grupoPassword.classList.remove('d-none');
+                    form.reset();
+
+                } else if (modo === 'edit') {
+                    form.action = button.getAttribute('data-action');
+                    headerBg.style.backgroundColor = "#092b27";
+                    iconoTitulo.className = "bi bi-pencil-square me-2";
+                    tituloTexto.textContent = "Modificar Usuario";
+                    botonSubmit.className = "btn btn-primary btn-sm";
+                    botonSubmit.textContent = "Guardar Cambios";
+
+                    divMensaje.classList.add('d-none');
+                    divCampos.classList.remove('d-none');
+                    grupoPassword.classList.add('d-none');
+
+                    document.getElementById('inputDni').value = button.getAttribute('data-dni');
+                    document.getElementById('inputNombreUsuario').value = button.getAttribute('data-nombreusuario');
+                    document.getElementById('inputNombreCompleto').value = button.getAttribute('data-nombrecompleto');
+                    document.getElementById('inputEmail').value = button.getAttribute('data-email');
+                    document.getElementById('inputRole').value = button.getAttribute('data-role');
+                    document.getElementById('inputSector').value = button.getAttribute('data-sector') || "";
+
+                } else if (modo === 'status') {
+                    form.action = button.getAttribute('data-action');
+                    headerBg.style.backgroundColor = "#2b2209";
+                    iconoTitulo.className = "bi bi-exclamation-triangle-fill me-2";
+                    tituloTexto.textContent = "Confirmar Cambio de Estado";
+                    botonSubmit.className = "btn btn-warning btn-sm fw-bold text-dark";
+                    botonSubmit.textContent = "Confirmar";
+
+                    divMensaje.classList.remove('d-none');
+                    divCampos.classList.add('d-none');
+                    document.getElementById('textoConfirmacionEstado').textContent = button.getAttribute('data-mensaje');
+                }
+            });
+        }
+    });
+</script>
+
+<!-- Se fuerza a que el color del placeholder sea blanco-->
+<style>
+    .card .form-control::placeholder {
+        color: #ffffff !important;
+        opacity: 0.9 !important;
+    }
+</style>
+{% endblock %}

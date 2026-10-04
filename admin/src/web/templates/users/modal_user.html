@@ -1,0 +1,78 @@
+<div class="modal fade" id="modalUsuario" tabindex="-1" aria-labelledby="modalUsuarioLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="background-color: var(--bg-card); color: var(--text-light);">
+            <form id="formModalUsuario" method="POST">
+                
+                <!-- Encabezado  -->
+                <header class="modal-header border-bottom border-secondary opacity-75" id="modalHeaderBg">
+                    <h5 class="modal-title text-white fw-semibold" id="modalUsuarioLabel">
+                        <i id="modalIconoTitulo" class="bi me-2" style="color: var(--accent-mint);"></i> <span id="modalTituloTexto">Título</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </header>
+
+                <!-- Cuerpo del modal -->
+                <div class="modal-body row g-3 p-4" id="modalBodyContent">
+                    
+                    <!-- Mensaje de confirmación para el cambio de estado de usuarios -->
+                    <div id="contenedorMensajeEstado" class="col-12 d-none">
+                        <p class="mb-0 fs-6 text-light" id="textoConfirmacionEstado"></p>
+                    </div>
+
+                    <!-- Campos del formulario para el crear usuario -->
+                    <div id="contenedorCamposFormulario" class="row g-3 m-0 p-0">
+                        <div class="col-12 col-md-6">
+                            <label for="inputDni" class="form-label small fw-bold">DNI</label>
+                            <input type="text" class="form-control form-control-sm" id="inputDni" name="dni" placeholder="Ej: 35123456">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="inputNombreUsuario" class="form-label small fw-bold">Nombre de Usuario</label>
+                            <input type="text" class="form-control form-control-sm" id="inputNombreUsuario" name="nombreUsuario" placeholder="Ej: jperez">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="inputNombreCompleto" class="form-label small fw-bold">Nombre Completo</label>
+                            <input type="text" class="form-control form-control-sm" id="inputNombreCompleto" name="nombreCompleto" placeholder="Ej: Juan Pérez">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="inputEmail" class="form-label small fw-bold">Correo Electrónico</label>
+                            <input type="email" class="form-control form-control-sm" id="inputEmail" name="email" placeholder="correo@hospital.com">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="inputRole" class="form-label small fw-bold">Rol</label>
+                            <select class="form-select form-select-sm" id="inputRole" name="role">
+                                <option value="">Seleccione un rol...</option>
+                                <option value="Administrador">Administrador</option>
+                                <option value="Jefe de Servicio">Jefe de Servicio</option>
+                                <option value="Servicio de Alimentación">Servicio de Alimentación</option>
+                                <option value="Sector Comedor">Sector Comedor</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="inputSector" class="form-label small fw-bold">Sector / Servicio</label>
+                            <select class="form-select form-select-sm" id="inputSector" name="sector_id">
+                                <option value="">Sin sector asignado</option>
+                                {% if sectores %}
+                                    {% for sector in sectores %}
+                                        <option value="{{ sector.sector_id }}">{{ sector.nombre }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                        <!-- Contraseña solo visible al crear -->
+                        <div class="col-12 col-md-6" id="grupoPassword">
+                            <label for="inputPassword" class="form-label small fw-bold">Contraseña Temporal</label>
+                            <input type="password" class="form-control form-control-sm" id="inputPassword" name="contrasena">
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Pie del modal -->
+                <footer class="modal-footer border-top border-secondary opacity-75" style="background-color: #071f1d;">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm" id="modalBotonSubmit">Guardar</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+</div>

@@ -28,3 +28,23 @@ SECRET_KEY=clave_secreta
 - from src.core.database import reset_db
 - reset_db()
 - exit()
+
+---------------------------------------------------
+### En CADA controller, agregar: 
+
+# import del decorador que valida si el usuario que esta logueado tiene los permisos 
+from src.web.handlers.permisos import permission_required
+
+# justo abajo del endpoint, declarar la siguiente linea, con el tipo de permiso que se requiere
+@permission_required('tipo_de_permiso') 
+
+# ver ejemplo en userController.py
+
+---------------------------------------------------
+### para arrancar el proyecto
+
+## activar el entorno virtual
+.\.venv\Scripts\Activate
+
+## ejecutar la linea desde el directorio admin
+flask --app "src.web:create_app" run

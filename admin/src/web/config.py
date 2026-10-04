@@ -5,6 +5,8 @@ class Config:
 	SECRET_KEY = os.environ.get('SECRET_KEY', 'mysecretkey')
 	TESTING = False
 	SESSION_TYPE = 'filesystem'
+	SESSION_PERMANENT = False											# cada vez que se baje la app, se cierre la sesion
+	SESSION_FILE_DIR = os.path.join(os.getcwd(), 'flask_session')
 	
 class DevelopmentConfig(Config):
 	TESTING = True #O debug? ES TRUE PQ ESTOY EN MODO DESARROLLO

@@ -6,7 +6,7 @@ from src.core.database import BaseModel
 class Persona(BaseModel):
     __tablename__ = 'persona'
 
-    dni: Mapped[str] = mapped_column(String(20), primary_key=True) # El DNI es la clave primaria aquí
+    dni: Mapped[str] = mapped_column(String(20), primary_key=True) # El DNI es la clave primaria 
     nombreCompleto: Mapped[str] = mapped_column(String(100), nullable=False)
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
     fechaCreacion: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
