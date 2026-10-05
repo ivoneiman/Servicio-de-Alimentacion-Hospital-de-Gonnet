@@ -15,9 +15,6 @@ def list_requests():
     usuario_id = session.get('user_id')
 
     usuario=userService.get_user_by_id(usuario_id)
-    """if not usuario:
-        flash("Usuario no encontrado", "error")
-        return redirect(url_for('auth.login'))"""
     
     if usuario.rol.nombre == "Jefe de Servicio": # verificación para restriccion de sector
         sector=usuario.sector_id
