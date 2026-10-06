@@ -11,7 +11,7 @@ class SectorService:
         
         consulta =(select(Sector))
         if filters.get("estado") is not None:
-            consulta =consulta.where(Sector.estado== filters["estado"])
+            consulta =consulta.where(Sector.activo== filters["estado"])
         return db.session.execute(consulta).scalars().all()
 
 
