@@ -198,6 +198,7 @@ def create_app(env_name='production', env=None, **kwargs):
             '/api/auth/refresh',
             '/api/auth/logout',
             '/api/configuration',
+            '/api/health',
         }
         if ruta in rutas_permitidas:
             return
