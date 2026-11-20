@@ -123,7 +123,7 @@ const routes = [
         meta: {
           requiresAuth: true,
           title: 'Autorización de Pedidos',
-          roles: ['Servicio de Alimentación', 'Jefe de Servicio', 'Sector Comedor'] 
+          roles: ['Servicio de Alimentación'] 
         }
       },
       {
@@ -134,7 +134,7 @@ const routes = [
         meta: { 
           requiresAuth: true,
           title: 'Detalle de Autorización',
-          roles: ['Servicio de Alimentación', 'Jefe de Servicio'] }, 
+          roles: ['Servicio de Alimentación'] }, 
       },
       // Almuerzos de Residentes
       {
@@ -144,7 +144,7 @@ const routes = [
         meta: {
           requiresAuth: true,
           title: 'Almuerzos de Residentes',
-          roles: ['Servicio de Alimentación', 'Jefe de Servicio'] 
+          roles: ['Servicio de Alimentación'] 
         }
       },
       {
