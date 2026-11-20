@@ -41,15 +41,29 @@
                 <!-- DNI -->
                 <div class="field space-y-1.5">
                   <label for="dni" class="block text-xs font-bold uppercase tracking-wider text-hospital-subtle">DNI <span class="text-hospital-accent">*</span></label>
-                  <input 
-                    type="text" 
-                    id="dni" 
-                    v-model="form.dni" 
-                    :readonly="mode === 'edit'"
-                    placeholder="Ej: 35123456"
-                    required
-                    class="w-full bg-hospital-primary border border-hospital-border text-hospital-strong text-sm rounded-2xl px-4 py-3 focus:outline-none focus:border-hospital-accent focus:ring-2 focus:ring-hospital-accent/20 hover:border-hospital-accent/40 disabled:opacity-50 transition-all placeholder:text-hospital-muted/50"
-                  >
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      id="dni"
+                      v-model="form.dni"
+                      :readonly="mode === 'edit'"
+                      placeholder="Ej: 35123456"
+                      required
+                      class="w-full min-w-0 bg-hospital-primary border border-hospital-border text-hospital-strong text-sm rounded-2xl px-4 py-3 focus:outline-none focus:border-hospital-accent focus:ring-2 focus:ring-hospital-accent/20 hover:border-hospital-accent/40 disabled:opacity-50 transition-all placeholder:text-hospital-muted/50"
+                    >
+                    <!-- Completa el nombre desde el padrón (solo al crear); los campos siguen editables -->
+                    <button
+                      v-if="mode === 'create'"
+                      type="button"
+                      :disabled="buscandoDni"
+                      title="Completar desde el padrón"
+                      class="btn-fx shrink-0 px-4 py-2.5 text-sm font-medium text-hospital-subtle bg-transparent border border-hospital-border rounded-xl hover:bg-hospital-border/40 hover:text-hospital-strong transition-all cursor-pointer active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      @click="completarDesdePadron"
+                    >
+                      <i :class="buscandoDni ? 'bi bi-arrow-repeat animate-spin' : 'bi bi-search'"></i>
+                      {{ buscandoDni ? 'Buscando…' : 'Padrón' }}
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Nombre Completo -->
@@ -144,6 +158,9 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import padronService from '../../services/padronService';
+import { useAvisos } from '../../stores/avisosStore';
+import { leerError } from '../../utils/apiError';
 
 const props = defineProps({
   isOpen: Boolean,
@@ -163,6 +180,29 @@ const form = reactive({
 });
 
 const isResidente = ref(false);
+
+const avisos = useAvisos();
+const buscandoDni = ref(false);
+
+// El padrón solo sugiere: completa el nombre y el usuario puede corregirlo antes de guardar
+async function completarDesdePadron() {
+  if (buscandoDni.value) return;
+  const dni = String(form.dni || '').trim();
+  if (!/^\d{7,8}$/.test(dni)) {
+    avisos.advertencia('Ingresá un DNI de 7 u 8 dígitos para buscar.');
+    return;
+  }
+  buscandoDni.value = true;
+  try {
+    const persona = await padronService.buscarPorDni(dni);
+    form.nombreCompleto = `${persona.nombre} ${persona.apellido}`.trim();
+    avisos.exito('Datos completados desde el padrón. Revisalos antes de guardar.');
+  } catch (err) {
+    avisos.error(leerError(err).mensaje);
+  } finally {
+    buscandoDni.value = false;
+  }
+}
 
 watch(() => props.personaData, (val) => {
   if (val && (props.mode === 'edit' || props.mode === 'delete')) {
