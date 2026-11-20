@@ -9,6 +9,6 @@ def validar_dni(valor):
     dni = (valor or "").strip() #si es None lo convertimos a str vacio, y le sacamos espacios al principio y al final
    
     if not __DNI.match(dni):
-        return none, {"dni": "El DNI debe ser un número de 7 u 8 dígitos, sin puntos ni espacios ni letras."}
+        return None, {"dni": "El DNI debe ser un número de 7 u 8 dígitos, sin puntos ni espacios ni letras."}
 
-    return dni
+    return dni, {}
