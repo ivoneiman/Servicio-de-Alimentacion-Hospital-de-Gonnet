@@ -165,6 +165,8 @@ def create_app(env_name='production', env=None, **kwargs):
     app.register_blueprint(general_settings_api_bp)
     from src.web.api.api_health_routes import health_bp
     app.register_blueprint(health_bp)
+    from src.web.api.api_padron import padron_api_bp
+    app.register_blueprint(padron_api_bp)
 
     # Deshabilitar almacenamiento en caché para respuestas HTML
     @app.after_request

@@ -42,3 +42,7 @@ class NotFoundError(AppError):
 class ConflictError(AppError):
     """El estado actual no permite la operación (409)."""
     status_code = HTTPStatus.CONFLICT
+
+class ServicioExternoError(AppError):
+    """Error de un servicio externo (502)."""
+    status_code = HTTPStatus.BAD_GATEWAY

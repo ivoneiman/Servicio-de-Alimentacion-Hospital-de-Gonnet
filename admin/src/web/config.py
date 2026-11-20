@@ -54,6 +54,11 @@ class Config:
         "El sistema se encuentra en mantenimiento programado. Por favor, intente más tarde."
     )
 
+    # Consulta al padrón ARCA por DNI (ayuda a cargar el personal). off = apagado
+    PADRON_MODO = _env("PADRON_MODO", "AUTH_PADRON_MODO", default="off")  # off | dev | prod
+    AFIPSDK_TOKEN = _env("AFIPSDK_TOKEN", "AUTH_AFIPSDK_TOKEN")
+    PADRON_CUIT = _env("PADRON_CUIT", "AUTH_PADRON_CUIT")  # CUIT dev proporcionado por la API
+
     # Variables de entorno sin las cuales la aplicación no debe arrancar
     REQUIRED_ENV = ("SECRET_KEY", "ACCESS_TOKEN_SECRET")
     # Nombre alternativo con el que llega cada una desde Vault, para el mensaje de error
