@@ -3,6 +3,8 @@ from src.core.services.personnelService import PersonnelService
 from src.core.services.userService import UserService
 from src.core.excepciones.excepciones import AppError
 from src.web.handlers.permisos import permission_required
+from src.core.validators.padronValidator import validar_dni
+from src.core.services import padronService
 
 personnel_bp = Blueprint('personnel', __name__, url_prefix='/api/admin/personnel')
 
@@ -63,6 +65,18 @@ def create():
 
         flash(e.mensaje, "danger")
         return redirect(url_for('personnel.index'))
+
+@personnel_bp.route('/padron/<string:dni>', methods=['GET'])
+@permission_required('crear_personal')
+def padron(dni):
+    """Nombre y apellido del padrón para completar el alta (personal y usuarios)."""
+    dni, errores = validar_dni(dni)
+    if errores:
+        return jsonify({"error": "DNI inválido", "campos": errores}), 400
+    try:
+        return jsonify(padronService.buscar_por_dni(dni)), 200
+    except AppError as e:
+        return jsonify({"error": e.mensaje}), e.status_code
 
 @personnel_bp.route('/<string:dni>/edit', methods=['POST', 'PUT'])
 @permission_required('editar_personal')

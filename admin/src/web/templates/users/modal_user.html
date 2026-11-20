@@ -24,7 +24,11 @@
                     <div id="contenedorCamposFormulario" class="row g-3 m-0 p-0">
                         <div class="col-12 col-md-6">
                             <label for="inputDni" class="form-label small fw-bold">DNI</label>
-                            <input type="text" class="form-control form-control-sm" id="inputDni" name="dni" placeholder="Ej: 35123456">
+                            <div class="d-flex gap-2">
+                                <input type="text" class="form-control form-control-sm" id="inputDni" name="dni" placeholder="Ej: 35123456">
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap d-none" id="botonPadron" onclick="completarDesdePadron('inputDni', 'inputNombreCompleto', 'botonPadron', 'padronMensaje')"><i class="bi bi-search"></i> Padrón</button>
+                            </div>
+                            <small id="padronMensaje" class="d-block mt-1" style="font-size: 0.7rem;"></small>
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="inputNombreUsuario" class="form-label small fw-bold">Nombre de Usuario</label>

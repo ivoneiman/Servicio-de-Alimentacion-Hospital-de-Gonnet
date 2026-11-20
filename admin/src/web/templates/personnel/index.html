@@ -264,6 +264,27 @@
 
 <!-- Manejo del DOM para Filtros Automáticos y Modales -->
 <script>
+    // Completa el nombre desde el padrón (solo ayuda: el campo sigue editable y se puede guardar a mano)
+    async function completarDesdePadron(idDni, idNombre, idBoton, idMensaje) {
+        const dni = document.getElementById(idDni).value.trim();
+        const boton = document.getElementById(idBoton);
+        const mensaje = document.getElementById(idMensaje);
+        const mostrar = (texto, clase) => { mensaje.textContent = texto; mensaje.className = 'd-block mt-1 ' + clase; };
+        if (!/^\d{7,8}$/.test(dni)) return mostrar('Ingresá un DNI de 7 u 8 dígitos para buscar.', 'text-warning');
+        boton.disabled = true;
+        try {
+            const res = await fetch("{{ url_for('personnel.padron', dni='__DNI__') }}".replace('__DNI__', dni));
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.nombre) throw new Error(data.error);
+            document.getElementById(idNombre).value = `${data.nombre} ${data.apellido}`.trim();
+            mostrar('Datos completados desde el padrón. Revisalos antes de guardar.', 'text-success');
+        } catch (e) {
+            mostrar(e.message || 'No se pudo consultar al padrón; completá los datos manualmente.', 'text-danger');
+        } finally {
+            boton.disabled = false;
+        }
+    }
+
     function cambiarCantidadElementos(nuevoValor) {
         const urlParams = new URLSearchParams(window.location.search);
         urlParams.set('per_page', nuevoValor);
@@ -476,6 +497,8 @@
                 if (!button || !button.hasAttribute('data-modo')) return;
                 
                 const modo = button.getAttribute('data-modo');
+                document.getElementById('botonPadron').classList.toggle('d-none', modo !== 'create');
+                document.getElementById('padronMensaje').textContent = '';
                 const form = document.getElementById('formModalPersonal');
                 const headerBg = document.getElementById('modalHeaderBg');
                 const iconoTitulo = document.getElementById('modalIconoTitulo');

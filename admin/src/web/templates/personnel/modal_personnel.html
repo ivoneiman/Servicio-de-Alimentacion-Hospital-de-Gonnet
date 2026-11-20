@@ -28,7 +28,11 @@
                         <!-- DNI -->
                         <div class="col-12 col-md-6">
                             <label for="inputDni" class="form-label small fw-bold">DNI <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="inputDni" name="dni" placeholder="Ej: 35123456" required>
+                            <div class="d-flex gap-2">
+                                <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="inputDni" name="dni" placeholder="Ej: 35123456" required>
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap d-none" id="botonPadron" onclick="completarDesdePadron('inputDni', 'inputNombreCompleto', 'botonPadron', 'padronMensaje')"><i class="bi bi-search"></i> Padrón</button>
+                            </div>
+                            <small id="padronMensaje" class="d-block mt-1" style="font-size: 0.7rem;"></small>
                         </div>
 
                         <!-- Nombre Completo -->
