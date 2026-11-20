@@ -265,3 +265,13 @@ personas o si el DNI del tercero no tiene un formato válido
   - Jefe de Servicio que pide un sector distinto al propio recibe error 403
 - **Errores:** 403 si Jefe de Servicio pide sector distinto al propio. 404 si sector no existe
 
+## GET /api/padron/{dni} (nuevo)
+- **Rol(es):** Jefe de Servicio y Servicio de Alimentación (los que tienen el permiso `crear_personal`).
+- **Entrada:** DNI en la URL (7 u 8 dígitos, sin puntos ni espacios).
+- **Salida (200):** `{ "dni", "nombre", "apellido" }` de la persona, según el padrón de ARCA.
+- **Reglas de negocio:**
+  - Es una ayuda para la carga de personal: no crea ni modifica nada.
+  - Devuelve solo nombre y apellido, aunque el padrón tenga más datos.
+  - Se puede deshabilitar por configuración (`PADRON_MODO=off`).
+  - Consulta el padrón de ARCA vía Afip SDK, en ambiente dev salvo que `PADRON_MODO=prod`.
+- **Errores:** 400 si el DNI es inválido; 401 sin token; 403 sin permiso; 404 si el padrón no tiene a esa persona; 502 si el servicio externo no está disponible o la consulta está deshabilitada.
