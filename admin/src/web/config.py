@@ -4,6 +4,7 @@ Los valores se leen de os.environ en el momento en que se importa este módulo.
 main.py carga el archivo .env antes de importar la app para que estén disponibles.
 """
 import os
+from datetime import timedelta
 
 # En el servidor de la cátedra, Vault convierte cada secreto en variables <SECRETO>_<CLAVE>:
 # el secreto "auth" con la clave SECRET_KEY llega como AUTH_SECRET_KEY (y "database"/URL como
@@ -80,6 +81,9 @@ class ProductionConfig(Config):
 
     SQLALCHEMY_ENGINES = {"default": os.environ.get("DATABASE_URL")}
     REQUIRED_ENV = Config.REQUIRED_ENV + ("DATABASE_URL",)
+    SESSION_COOKIE_SECURE = True  # la cookie de sesión solo viaja por HTTPS
+    SESSION_PERMANENT = True  # necesario para que la sesión venza a las 8 horas
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
 
 
 class TestingConfig(Config):
